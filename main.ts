@@ -25,6 +25,12 @@ function main(): void {
   if (PATCH_NOTE.includes("\n")) {
     throw new Error("patch note must be a single line");
   }
+  // The gate rejects whitespace-only text and counts every character, so
+  // reject leading/trailing whitespace and control characters too: a stray
+  // space would silently eat tie-break bytes and weaken the line's landing.
+  if (PATCH_NOTE !== PATCH_NOTE.trim() || /[\u0000-\u001f]/.test(PATCH_NOTE)) {
+    throw new Error("patch note must not start/end with whitespace or hold control characters");
+  }
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
   const outPath = join(outDir, "entry.txt");
